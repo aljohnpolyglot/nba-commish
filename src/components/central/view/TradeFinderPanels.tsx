@@ -101,7 +101,7 @@ export const AssetSelectorPanel: React.FC<{
         </div>
         {activeTab === 'roster' && <div className="flex items-center gap-2 px-1"><div className="w-9 flex-shrink-0" /><div className="flex-1" /><SortHeader label="OVR" sortKey="ovr" width="w-9" /><SortHeader label="POT" sortKey="pot" width="w-9" /><SortHeader label="Salary" sortKey="salary" width="w-[68px]" align="right" /><div className="w-3" /></div>}
       </div>
-      <div className="flex-1 overflow-y-auto min-h-0 custom-scrollbar">
+      <div className="flex-1 overflow-y-auto min-h-0 custom-scrollbar pb-24 lg:pb-4">
         {activeTab === 'roster'
           ? (() => {
               const postDeadlinePreFA = stateLeagueStats?.uiMode !== 'pba_isolated'
@@ -145,7 +145,8 @@ export const TradeFinderResultsPanel: React.FC<{
   handleManageTrade: (offer: FoundOffer) => void;
   reversePerspective: boolean;
 }> = ({ mobilePanel, basket, myDisplaySalaryUSD, removeItem, clearBasket, setMobilePanel, findOffers, isSearching, foundOffers, teams, capSpaces, currentYear, stateDate, currencyCode, nonNBATeams, handleManageTrade, reversePerspective }) => (
-  <div className={`flex-1 flex flex-col min-h-0 ${mobilePanel === 'offers' ? 'flex' : 'hidden'} lg:flex`}>
+  <>
+    <div className={`flex-1 flex flex-col min-h-0 ${mobilePanel === 'offers' ? 'flex' : 'hidden'} lg:flex`}>
     <div className="flex-shrink-0 px-4 py-3 border-b border-slate-800 bg-slate-900/30">
       <div className="flex items-center justify-between mb-2">
         <div className="flex items-center gap-1.5 flex-wrap"><span className={`text-[10px] font-black uppercase tracking-widest border rounded px-2 py-0.5 ${reversePerspective ? 'text-emerald-300 bg-emerald-500/15 border-emerald-500/25' : 'text-rose-300 bg-rose-500/15 border-rose-500/25'}`}>{reversePerspective ? '↙ Incoming' : '↗ Outgoing'} · {basket.length} asset{basket.length !== 1 ? 's' : ''}{basket.length > 0 ? ` · ${formatTradeSalary(myDisplaySalaryUSD, currencyCode)}` : ''}</span></div>
@@ -157,6 +158,10 @@ export const TradeFinderResultsPanel: React.FC<{
     <div className="flex-1 overflow-y-auto min-h-0 custom-scrollbar p-4">
       {foundOffers === null ? <div className="flex flex-col items-center justify-center h-full text-slate-600"><ArrowLeftRight size={28} className="mb-3 opacity-30" /><p className="text-sm font-medium">Select assets or scan for salary dumps</p></div> : foundOffers.length === 0 ? <div className="flex flex-col items-center justify-center h-full text-slate-600"><p className="text-sm font-medium">{basket.length > 0 ? 'No valid offers found.' : 'No dump opportunities found.'}</p><p className="text-xs mt-1 text-slate-700">{basket.length > 0 ? 'Try adding more value or different asset types.' : 'Try again after teams create cap or roster pressure.'}</p></div> : <><div className="flex items-center gap-2 mb-3"><span className="text-xs font-black text-white uppercase tracking-widest">{foundOffers.length} Offer{foundOffers.length !== 1 ? 's' : ''}</span><span className="text-[10px] text-slate-500">sorted by return value</span></div><div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">{foundOffers.map(offer => <OfferCard key={`${offer.tid}-${offer.variant ?? 'match'}`} offer={offer} capSpaceK={capSpaces.get(offer.tid)} myItems={basket} team={teams.find(team => team.id === offer.tid)} teams={teams} currentYear={currentYear} dateStr={stateDate} nonNBATeams={nonNBATeams} onManage={() => handleManageTrade(offer)} reversePerspective={reversePerspective} />)}</div></>}
     </div>
-    <AnimatePresence>{mobilePanel === 'assets' && <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 16 }} className="lg:hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50"><button onClick={() => { findOffers(); setMobilePanel('offers'); }} disabled={isSearching} className="flex items-center gap-2 px-6 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-60 text-white text-sm font-black uppercase tracking-wider shadow-xl shadow-indigo-900/50 transition-all">{isSearching ? <Loader2 size={16} className="animate-spin" /> : <Search size={16} />}{isSearching ? 'Scanning…' : basket.length > 0 ? `Find Offers (${basket.length})` : 'Scan Dumps'}</button></motion.div>}</AnimatePresence>
-  </div>
+    </div>
+    {/* Rendered beside the results pane: the pane is display:none on mobile while Assets is active,
+        and a fixed child of a hidden ancestor can never show its Find Offers CTA. z-30 keeps the
+        action below the mobile navigation backdrop/drawer (z-40/z-50). */}
+    <AnimatePresence>{mobilePanel === 'assets' && <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 16 }} className="lg:hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-30"><button onClick={() => { findOffers(); setMobilePanel('offers'); }} disabled={isSearching} className="flex items-center gap-2 px-6 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-60 text-white text-sm font-black uppercase tracking-wider shadow-xl shadow-indigo-900/50 transition-all">{isSearching ? <Loader2 size={16} className="animate-spin" /> : <Search size={16} />}{isSearching ? 'Scanning…' : basket.length > 0 ? `Find Offers (${basket.length})` : 'Scan Dumps'}</button></motion.div>}</AnimatePresence>
+  </>
 );
